@@ -1,6 +1,211 @@
+#### GitLab Project: [`evaluation-orchestrator`](https://omi-gitlab.e-technik.uni-ulm.de/mowgli/evaluation-orchestrator/-/tree/ace36f6a33927454df07619130700dd1771edad6)
+ * [swagger/swagger.yaml](https://omi-gitlab.e-technik.uni-ulm.de/mowgli/evaluation-orchestrator/-/raw/ace36f6a33927454df07619130700dd1771edad6/swagger/swagger.yaml)
 
+ * [utils/`runCodegen.sh`](https://omi-gitlab.e-technik.uni-ulm.de/mowgli/evaluation-orchestrator/-/blob/ace36f6a33927454df07619130700dd1771edad6/utils/runCodegen.sh)
+```sh
+java -jar utils/swagger-codegen-cli-2.3.0.jar generate -i swagger/swagger.yaml -l jaxrs -o .
+```
 
-Swagger Servlet Coniguration:
+swagger.json
+```json
+{
+  "swagger": "2.0",
+  "info": {
+    
+    "version": "1.0.0",
+    "title": "DB Evaluator Entrypoint",
+	"description": "Evaluate your distributed DB in the Cloud with a specific workload",
+    "termsOfService": "http://localhost:8282/v1/termsOfService",
+    "contact": {
+      "email": "user@domain.com"
+    },
+    "license": {
+      "name": "Apache",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+    }
+  },
+  "host": "localhost",
+  "basePath": "/notifications",
+  "tags": [
+    {
+      "name": "My App",
+      "description": "REST endpoint to receive deals.",
+      "externalDocs": {
+        "description": "Dev end-point",
+        "url": "http://localhost:8282"
+      }
+    }
+  ],
+  "schemes": [
+    "https"
+  ],
+  "paths": {
+    "/deals": {
+      "post": {
+        "tags": [
+          "deals"
+        ],
+        "summary": "Consumes deal notifications. DealsAPI.java notifyNewDeal as funciton name",
+        "description": "Supports bulk or single deal processing",
+        "operationId": "notifyNewDeal",
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "produces": [
+          "application/xml",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "notificationRequest",
+            "description": "Deal information to be processe. List<UserDefinedDealRequest>",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                 "$ref": "#/definitions/UserDefinedDealRequest"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation response as UserDefinedDealResponse.",
+            "schema": {
+              "type": "array",
+              "items": {
+                 "$ref": "#/definitions/UserDefinedDealResponse"
+              }
+              
+            }
+          },
+          "400": {
+            "description": "Invalid Notification supplied"
+          },
+          "404": {
+            "description": "Deal Notifier is unable to serve this kind of notification, kindly check the request details are according to the contract"
+          },
+          "405": {
+            "description": "Validation exception"
+          }
+        }
+      }
+    }
+  },
+  
+  "definitions": {
+    "UserDefinedDealRequest": {
+      "type": "object",
+      "properties": {
+        "timeStamp": {
+          "type": "string",
+          "description": "Deal triggered time in text format. DateFormat:'dd-MMM-yyyy HH:mm:ss' and TimeZone:'CET'"
+        },
+        "objectType": {
+          "type": "string",
+          "description": "Default type 'DEAL' for UpSteam"
+        },
+        "objectSubType": {
+          "type": "string",
+          "description": "Tradetype is fetched from mapping for UpSteam"
+        },
+        "objectId": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Trade Number from UpSteam input"
+        },
+        "tranNum": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Trade Number from UpSteam input"
+        },
+        "versionNum": {
+          "type": "integer",
+          "description" : "Default 1 for UpSteam Trades"
+        },
+        "requestId": {
+          "type": "string",
+          "description" : "Default NULL for UpSteam"
+        },
+        "payLoad": {
+          "type": "string",
+          "description" : "Compressed XML with all deal data, mandatory info in the XML to be communicated in a separate thread"
+        },
+        "action": {
+          "type": "integer",
+          "description" : "Default 1 for UpSteam trades"
+        },
+        "sourceSystemId": {
+          "type": "string",
+          "description": "Default 'L' for UpSteam trades"
+          
+        },
+        "messageData": {
+          "type": "string",
+          "description":"..."
+        },
+        "objectLastUpdate": {
+          "type": "string",
+          "description": "Last update time on the source system, DateFormat:'dd-MMM-yyyy HH:mm:ss' and TimeZone:'CET'"
+        },
+        "messageSent": {
+          "type": "string",
+          "description":"Time when message is sent out from UpSteam. DateFormat:'dd-MMM-yyyy HH:mm:ss' and TimeZone:'CET'"
+        },
+        "recipientId": {
+          "type": "string",
+          "description":"Default NULL for UpSteam"
+        },
+        "endurRequestId": {
+          "type": "string",
+          "description":"Default NULL for UpSteam"
+        }
+        
+      }
+    },
+	
+    "UserDefinedDealResponse": {
+      "type": "object",
+      "properties": {
+        "timeStamp": {
+          "type": "string",
+          "description": "Deal response time. DateFormat:'dd-MMM-yyyy HH:mm:ss' and TimeZone:'CET'"
+        },
+        "objectId": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Trade Number"
+        },
+        "ack": {
+          "type": "string",
+          "description": "Success/Failure"
+        },
+        "shortMessage": {
+          "type": "string",
+          "description": "Short description on recived deal status"
+        },
+        "longMessage": {
+          "type": "string",
+          "description": "Detailed description on recived deal status"
+        },
+        "recievedTime": {
+          "type": "string",
+          "description": "Deal recieved time. DateFormat:'dd-MMM-yyyy HH:mm:ss' and TimeZone:'CET'"
+        },
+        "processedTime": {
+          "type": "string",
+          "description": "Deal processed time. DateFormat:'dd-MMM-yyyy HH:mm:ss' and TimeZone:'CET'"
+        }
+      }
+      
+    }
+  }
+}
+```
+
+Swagger Servlet Configuration:
 
 > src/gen/io.swagger.api.  `ScenarioApi.java`, `ScenarioApiService.java`
 > src/main/io.swagger.api `factories.ScenarioApiServiceFactory.java`, `impl.ScenarioApiServiceImpl.java`
